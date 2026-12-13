@@ -1,0 +1,26 @@
+(* unlinkability after key rotation *)
+
+free c: channel.
+type skey.
+type pkey.
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey;
+  checksign(sign(m, k), pk(k)) = m.
+
+let Present(k: skey) =
+  in(c, nonce: bitstring);
+  out(c, (pk(k), sign(nonce, k))).
+
+let RotateBoth(k1: skey, k2: skey) =
+  new n1: skey;
+  new n2: skey;
+  out(c, ((pk(k1), pk(n1)), (pk(k2), pk(n2)))).
+
+process
+  new a1: skey; new a2: skey;
+  new b1: skey; new b2: skey;
+  ( Present(a1)
+  | Present(choice[a2, b2])
+  | RotateBoth(a1, a2)
+  | RotateBoth(b1, b2) )

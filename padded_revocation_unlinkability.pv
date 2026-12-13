@@ -1,0 +1,31 @@
+free c: channel.
+type skey.
+type pkey.
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey;
+  checksign(sign(m, k), pk(k)) = m.
+
+let Present(k: skey, r: bitstring) =
+  in(c, nonce: bitstring);
+  out(c, (pk(k), r, sign(nonce, k))).
+
+fun h(bitstring): bitstring.
+free revoked: bitstring.
+free unchanged: bitstring.
+
+let Round(r1: bitstring, s1: bitstring, r2: bitstring, s2: bitstring,
+          r3: bitstring, s3: bitstring, r4: bitstring, s4: bitstring) =
+  new u1: bitstring; new u2: bitstring; new u3: bitstring; new u4: bitstring;
+  out(c, ( (r1, h((r1, u1, s1))), (r2, h((r2, u2, s2))),
+           (r3, h((r3, u3, s3))), (r4, h((r4, u4, s4))) )).
+
+process
+  new a1: skey; new a2: skey; new b1: skey; new b2: skey;
+  new ra1: bitstring; new ra2: bitstring; new rb1: bitstring; new rb2: bitstring;
+  ( Present(a1, ra1)
+  | Present(choice[a2, b2], choice[ra2, rb2])
+  | Round(ra1, revoked,
+          choice[ra2, rb2], choice[revoked, unchanged],
+          rb1, unchanged,
+          choice[rb2, ra2], choice[unchanged, revoked]) )

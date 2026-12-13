@@ -1,0 +1,19 @@
+(* bulk issuance unlinkability per presentation *)
+
+free c: channel.
+type skey.
+type pkey.
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey;
+  checksign(sign(m, k), pk(k)) = m.
+
+let Holder(k: skey) =
+  in(c, nonce: bitstring);
+  out(c, (pk(k), sign(nonce, k))).
+
+process
+  new ka: skey;
+  new ka1: skey;
+  new kb: skey;
+  ( Holder(ka) | Holder(choice[ka1, kb]) )
